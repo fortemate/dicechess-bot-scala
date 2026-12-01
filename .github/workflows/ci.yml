@@ -13,7 +13,6 @@ concurrency:
 
 permissions:
   contents: read
-  packages: read
 
 jobs:
   test:
@@ -36,15 +35,9 @@ jobs:
 
       - name: Check Formatting (scalafmt)
         run: sbt scalafmtCheckAll scalafmtSbtCheck
-        env:
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run unit tests
         run: sbt test
-        env:
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   native-image:
     name: Native Image (linux-x64)
@@ -67,9 +60,6 @@ jobs:
 
       - name: Build native image
         run: sbt nativeImage
-        env:
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Smoke-run the binary
         run: |
