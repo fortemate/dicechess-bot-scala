@@ -23,7 +23,7 @@ class MainSuite extends munit.FunSuite:
   test("default PLAY_API_BASE_URL points to the production platform"):
     assertEquals(Main.DefaultPlayApiBaseUrl, "https://api.fortemate.com")
 
-  test("end to end over real HTTP: a signed turn with null legalMoves fetches fallback moves and plays a legal turn"):
+  test("end to end over real HTTP: signed turns with null or absent legalMoves play using the fallback"):
     val fallbackServer = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(0), 0)
     fallbackServer.createContext(
       "/games/g-capped/moves",
@@ -52,20 +52,21 @@ class MainSuite extends munit.FunSuite:
         headers.foreach((k, v) => builder.header(k, v))
         client.send(builder.build(), java.net.http.HttpResponse.BodyHandlers.ofString())
 
-      val body =
+      val nullBody =
         """{"type":"yourTurn","gameId":"g-capped","seat":"White","state":{"version":1,"dfen":"irrelevant","activeSeat":"White","dicePending":true,"legalMoves":null}}"""
-      val ts   = System.currentTimeMillis() / 1000
-      val turn = post(
-        body,
-        Map(
-          WebhookHandler.TIMESTAMP_HEADER -> ts.toString,
-          WebhookHandler.SIGNATURE_HEADER -> Signatures.sign(Secret, ts, body)
-        )
-      )
-      assertEquals(turn.statusCode(), 200)
       val legalPaths = List(List("c2c4", "g1f3"), List("e2e4"))
-      val chosen     = moves(turn.body())
-      assert(legalPaths.contains(chosen), s"$chosen must be one of $legalPaths")
+      for body <- List(nullBody, nullBody.replace(",\"legalMoves\":null", "")) do
+        val ts   = System.currentTimeMillis() / 1000
+        val turn = post(
+          body,
+          Map(
+            WebhookHandler.TIMESTAMP_HEADER -> ts.toString,
+            WebhookHandler.SIGNATURE_HEADER -> Signatures.sign(Secret, ts, body)
+          )
+        )
+        assertEquals(turn.statusCode(), 200)
+        val chosen = moves(turn.body())
+        assert(legalPaths.contains(chosen), s"$chosen must be one of $legalPaths")
     finally
       server.stop(0)
       fallbackServer.stop(0)

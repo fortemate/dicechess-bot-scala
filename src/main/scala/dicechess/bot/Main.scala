@@ -14,8 +14,7 @@ import scala.jdk.CollectionConverters.*
   *   - `DICECHESS_WEBHOOK_SECRET` — the per-bot signing key from webhook registration. Absent, only the registration
   *     handshake succeeds (deliberate: registration happens before the secret exists — deploy → register → set secret).
   *   - `PLAY_API_BASE_URL` — optional. Base URL used when resolving legal moves from the public, unauthenticated
-  *     `GET /games/{id}/moves` endpoint (e.g. when inline legal moves are null). Defaults to
-  *     `https://api.fortemate.com`.
+  *     `GET /games/{id}/moves` endpoint when the inline tree is unavailable. Defaults to `https://api.fortemate.com`.
   */
 object Main:
 
