@@ -26,13 +26,16 @@ object Main:
       System.err.println("[bot] DICECHESS_WEBHOOK_SECRET is not set — only the verification handshake will succeed")
     val baseUrl = sys.env.getOrElse("PLAY_API_BASE_URL", DefaultPlayApiBaseUrl)
 
-    val server = CustomHandlerServer.startFromEnvironment(new WebhookHandler(secret, baseUrl, adaptStrategy))
+    val server = CustomHandlerServer.startFromEnvironment(webhookHandler(secret, baseUrl))
     println(s"[bot] random-move custom handler listening on :${server.getAddress.getPort}")
     Thread.currentThread().join() // serve until the host stops the process
 
   /** Start the server (exposed for the end-to-end test; port 0 = ephemeral). */
   def start(port: Int, secret: String, playApiBaseUrl: String = DefaultPlayApiBaseUrl): HttpServer =
-    CustomHandlerServer.start(port, "/api/webhook", new WebhookHandler(secret, playApiBaseUrl, adaptStrategy))
+    CustomHandlerServer.start(port, "/api/webhook", webhookHandler(secret, playApiBaseUrl))
+
+  private def webhookHandler(secret: String, playApiBaseUrl: String): WebhookHandler =
+    new WebhookHandler(secret, playApiBaseUrl, adaptStrategy).withLegalMovesFetch()
 
   /** Adapts `Strategy.chooseMoves` into `dicechess-bot-runtime`'s `BotStrategy` interface. */
   private def adaptStrategy: com.fortemate.dicechess.runtime.BotStrategy =

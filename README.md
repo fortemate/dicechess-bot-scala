@@ -38,14 +38,17 @@ the engine-linked path ([`dicechess-bot-azure`](https://github.com/fortemate/dic
 HMAC verification, the ownership handshake, `TurnContext`, and the JDK `HttpServer` itself are
 [`dicechess-bot-runtime`](https://github.com/fortemate/dicechess-bot-runtime)
 (`com.fortemate:dicechess-bot-runtime`) — the same dependency a Java or Kotlin bot would use. That is
-the **only** dependency here besides the test framework: `Main.scala` adapts
-`Strategy.chooseMoves` to the library's `Function<TurnContext, List<String>>` shape and starts
-the server, nothing else.
+the **only** dependency here besides the test framework. `Main.scala` adapts
+`Strategy.chooseMoves` to the library's `BotStrategy` interface and enables
+`withLegalMovesFetch()`. The handler uses an inline tree when supplied. If the tree is missing
+or `null`, it fetches the tree from `GET /games/{id}/moves`.
+
+If you forked this template and your strategy uses the server's tree, enable
+`withLegalMovesFetch()` when updating to runtime 3.0.0.
 
 ## Local development
 
-Requires JDK 25+ and sbt; resolving `dicechess-bot-runtime` needs a GitHub token with
-`read:packages` (`gh auth login` is enough — the build reads `gh auth token`).
+Requires JDK 25+ and sbt. The runtime dependency is available from Maven Central.
 
 ```bash
 sbt test        # hermetic: Strategy's random pick, one real-HTTP round trip through the library
@@ -96,10 +99,9 @@ curl -X POST "$BASE/bot/webhook" -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{"url":"https://<app-name>.azurewebsites.net/api/webhook"}'
 
-# 3. Give the handler its secret (Azure restarts the app automatically). PLAY_API_BASE_URL is
-#    optional — it defaults to https://api.fortemate.com (see Main.scala), so fallback move
-#    fetching always happens when inline legal moves are null. Set it only to point at a
-#    different play-api.
+# 3. Give the handler its secret (Azure restarts the app automatically).
+#    PLAY_API_BASE_URL defaults to https://api.fortemate.com for move-tree requests.
+#    Set it if the bot uses a different Play API instance.
 az functionapp config appsettings set --name <app-name> --resource-group <rg> \
   --settings DICECHESS_WEBHOOK_SECRET=<secret>
 
