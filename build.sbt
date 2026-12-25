@@ -5,7 +5,7 @@ ThisBuild / scalaVersion := "3.10.1"
 ThisBuild / description := "Minimal Dice Chess webhook bot in Scala: no engine, no dependencies beyond the shared webhook runtime — picks a random legal turn from the server's own enumeration. Compiled to a GraalVM native image for Azure Functions."
 
 val DiceChessBotRuntimeVersion = "3.1.0"
-val MunitVersion               = "1.3.6"
+val MunitVersion               = "1.3.7"
 
 lazy val root = (project in file("."))
   .enablePlugins(NativeImagePlugin)
